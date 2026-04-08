@@ -262,31 +262,39 @@ class FactStore:
                         }
                     ]
 
-            facts = FACTS[country]
-            used = set(self.used_facts.get(country, []))
-            available_indexes = [index for index in range(len(facts)) if index not in used]
-            if not available_indexes:
-                available_indexes = list(range(len(facts)))
+            fact = get_unused_fact(country, self.used_facts)
+            if fact is None:
+                self.used_facts[country] = []
+                fact = get_unused_fact(country, self.used_facts)
 
-            preview_indexes = random.sample(available_indexes, k=min(3, len(available_indexes)))
+            if fact is not None:
+                self.save()
 
-        results = []
-        for index in preview_indexes:
-            fact = facts[index]
-            title = format_country_name(country)
-            results.append(
+        if fact is None:
+            return [
                 {
                     "type": "article",
-                    "id": f"{country}-{index}",
-                    "title": f"Интересный факт: {title}",
-                    "description": "Факт появится после отправки в чат",
+                    "id": str(uuid.uuid4()),
+                    "title": "Факты временно закончились",
+                    "description": "Добавь новые факты в базу бота",
                     "input_message_content": {
-                        "message_text": build_fact_message(country, fact),
+                        "message_text": "Факты временно закончились. Добавь новые в базу бота."
                     },
                 }
-            )
+            ]
 
-        return results
+        title = format_country_name(country)
+        return [
+            {
+                "type": "article",
+                "id": str(uuid.uuid4()),
+                "title": f"Интересный факт: {title}",
+                "description": "Факт появится после отправки в чат",
+                "input_message_content": {
+                    "message_text": build_fact_message(country, fact),
+                },
+            }
+        ]
 
 
 def set_webhook(token: str, webhook_url: str, secret_token: str | None = None):
