@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: factatlas-bot
+    env: python
+    plan: free
+    buildCommand: "python -m py_compile bot.py facts_data.py facts_extra.py flags_data.py"
+    startCommand: "python bot.py"
+    autoDeploy: true
+    healthCheckPath: /healthz
+    envVars:
+      - key: TELEGRAM_BOT_TOKEN
+        sync: false
+      - key: WEBHOOK_BASE_URL
+        sync: false
